@@ -16,7 +16,7 @@ END_DATE   = '2024-12-31 23:30:00'
 # h  = Altura da Camada Limite Planetária (PBL). Se não tiver medido, usaremos um valor fixo ou estimado.
 CONSTANTS = {
     'zm': 3.0,   # Ex: Torre de 30 metros
-    'd': 1.0,    # Ex: Floresta alta (0.67 * 30m = 20m)
+    'd': 0.5,    # Ex: Floresta alta (0.67 * 30m = 20m)
     'h_default': 2000.0 # Valor padrão para PBL se não houver dados
 }
 
@@ -25,11 +25,11 @@ CONSTANTS = {
 # Valor (Direita): Nome da coluna NO SEU ARQUIVO ORIGINAL.
 # Deixe como None se você quiser usar um valor constante ou se a coluna não existe.
 COL_MAPPING = {
-    'timestamp': 'Timestamp',    # Coluna de data/hora
-    'u_mean':    'u_mean',       # Velocidade média do vento (m/s)
-    'u_star':    'u_star',      # Velocidade de fricção (m/s)
+    'timestamp': 'timestamp',    # Coluna de data/hora
+    'u_mean':    'u_rot',       # Velocidade média do vento (m/s)
+    'u_star':    'u*',      # Velocidade de fricção (m/s)
     'ol':        'L',        # Comprimento de Obukhov (m)
-    'sigma_v':   'sigma_v',        # Desvio padrão da velocidade lateral (m/s). ATENÇÃO: Às vezes vem como variância (v_var), precisa tirar raiz quadrada.
+    'sigma_v':   'v_var',        # Desvio padrão da velocidade lateral (m/s). ATENÇÃO: Às vezes vem como variância (v_var), precisa tirar raiz quadrada.
     'wind_dir':  'wind_dir',       # Direção do vento (graus)
     'z0':        None            # Se None, o script vai tentar calcular ou ignorar
 }
@@ -45,7 +45,7 @@ COL_MAPPING = {
 # Substitua pelos seus caminhos reais
 try:
     # Supondo que você tenha carregado seus dados assim:
-    df1 = pd.read_csv('data\Kansas_1_input.csv', na_values=['-999', 'NaN'])
+    df1 = pd.read_csv(r"C:\Users\mergen_southalabama\Documents\CS_130.csv", na_values=['-999', 'NaN'])
     # df2 = pd.read_csv('dados_brutos_2024.csv', na_values=['-9999', 'NaN'])
 
     print("DataFrames carregados.")
@@ -124,6 +124,30 @@ def prepare_kljun_data(dfs, mapping, start, end, consts):
     
     return final_df
 
+def wind_vector_mean(df):
+
+    if len(df) == 0:
+        return pd.Series({"u_mean_mean": np.nan,
+                          "wind_dir_mean": np.nan})
+
+    speed = df["u_mean"].values
+    direction = df["wind_dir"].values
+
+    theta = np.radians(direction)
+
+    u = -speed * np.sin(theta)
+    v = -speed * np.cos(theta)
+
+    u_mean = u.mean()
+    v_mean = v.mean()
+
+    speed_mean = np.sqrt(u_mean**2 + v_mean**2)
+    dir_mean = np.degrees(np.arctan2(-u_mean, -v_mean)) % 360
+
+    return pd.Series({
+        "u_mean_mean": speed_mean,
+        "wind_dir_mean": dir_mean
+    })
 # ==============================================================================
 # 4. EXECUTAR
 # ==============================================================================
@@ -147,8 +171,16 @@ df_footprint = prepare_kljun_data(
 print("\n--- Amostra dos Dados Prontos ---")
 print(df_footprint.head())
 
+df_footprint = df_footprint.set_index("timestamp")
+
+daily = df_footprint.resample("1h").apply(wind_vector_mean)
+df_footprint = df_footprint.resample("1h").mean()
+
+df_footprint['u_mean'] = daily["u_mean_mean"]
+df_footprint['wind_dir'] = daily["wind_dir_mean"]
+
 # Exportar para CSV limpo (opcional)
-df_footprint.to_csv('data/input_footprint_kljun_ready.csv', index=False)
+df_footprint.to_csv('data/input_footprint_kljun_ready_cs130.csv', index=False)
 
 # --- COMO USAR ISSO NA FUNÇÃO DO KLJUN ---
 # Agora você pode passar as colunas como vetores numpy para a sua função

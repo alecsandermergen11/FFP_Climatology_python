@@ -11,9 +11,9 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 # ==========================================
 # 1. CONFIGURAÇÕES GERAIS
 # ==========================================
-local_name = "Kansas_2"  # Nome do local para salvar o arquivo
-lat_tower = 38.031141       # Latitude Real
-lon_tower = -97.469187      # Longitude Real
+local_name = "CS_130"  # Nome do local para salvar o arquivo
+lat_tower = -30.446637       # Latitude Real
+lon_tower = -53.194489      # Longitude Real
 domain_width = 2000    # Largura total da área de DADOS (m)
 domain_height = 2000   # Altura total da área de DADOS (m)
 padding_factor = 0.05  # 5% de "respiro" além do zoom definido

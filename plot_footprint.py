@@ -11,8 +11,8 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 # ==========================================
 # 1. CONFIGURAÇÕES GERAIS
 # ==========================================
-lat_tower = 38.031389       # Latitude Real da Torre
-lon_tower = -97.475278      # Longitude Real da Torre
+lat_tower = -30.446637       # Latitude Real da Torre
+lon_tower = -53.194489      # Longitude Real da Torre
 domain_width = 2000    # Largura total da área simulada (m)
 domain_height = 2000   # Altura total da área simulada (m)
 tick_interval = 500    # Intervalo dos números nos eixos (m)

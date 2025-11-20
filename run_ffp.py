@@ -1,7 +1,7 @@
 import pandas as pd
 from ffp_model.calc_footprint_FFP_climatology import FFP_climatology
 
-df = pd.read_csv(r"data/input_footprint_kljun_ready.csv")
+df = pd.read_csv(r"data/input_footprint_kljun_ready_cs130.csv")
 
 res = FFP_climatology(
     zm=df["zm"].tolist(),

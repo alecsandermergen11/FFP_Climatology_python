@@ -8,7 +8,7 @@ import numpy as np
 # 1. PREPARAR DADOS
 # ==========================================
 # Se você já tem o 'df_footprint' do passo anterior, use ele direto.
-df_footprint = pd.read_csv('data/input_footprint_kljun_ready.csv')
+df_footprint = pd.read_csv('data/input_footprint_kljun_ready_cs130.csv')
 # Se não, descomente as linhas abaixo para testar com dados falsos:
 # ws = np.random.weibull(2, 5000) * 3  # Velocidade simulada
 # wd = np.random.normal(90, 40, 5000)  # Direção simulada (predominante Leste)
